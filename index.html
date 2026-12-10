@@ -160,7 +160,8 @@ function human(L,mood,mgr){
   const ink='#1d1330',k=L.k,hc=L.hc||'#2b1d16',sk=`color-mix(in srgb,${k} 82%,#5a2e1a)`,sad=mood==='sad';
   let b=`<ellipse cx="50" cy="97" rx="34" ry="3" fill="rgba(0,0,0,.18)"/>`;
   if(L.h===3||L.h===4)b+=`<path d="M22 48Q20 13 50 13Q80 13 78 48L83 92Q66 97 60 80H40Q34 97 17 92Z" fill="${hc}"/>`;
-  b+=`<path d="M14 100Q16 74 50 72Q84 74 86 100Z" fill="${L.t||'#333'}"/>`;
+  b+=`<path d="M14 100Q16 74 50 72Q84 74 86 100Z" fill="${L.t||'#333'}" stroke="rgba(29,19,48,.35)" stroke-width="1.6"/><path d="M16 100Q18 84 30 78Q24 90 26 100Z M84 100Q82 84 70 78Q76 90 74 100Z" fill="rgba(29,19,48,.1)"/>`;
+  if(L.cl)b+=`<path d="M50 80V96" stroke="rgba(29,19,48,.25)" stroke-width="1.4"/><circle cx="50" cy="86" r="1.3" fill="rgba(29,19,48,.35)"/><circle cx="50" cy="92" r="1.3" fill="rgba(29,19,48,.35)"/>`;
   if(L.rib)b+=[22,28,34,40,46,54,60,66,72,78].map(x=>`<path d="M${x} ${x<50?82-(50-x)/6:82-(x-50)/6}V100" stroke="rgba(0,0,0,.09)" stroke-width="1.6"/>`).join('');
   if(L.j)b+=`<path d="M17 100Q19 80 36 75L44 100Z M83 100Q81 80 64 75L56 100Z" fill="${L.j}"/><path d="M40 74L50 88L60 74" stroke="#fff" stroke-width="3" fill="none"/>`;
   else if(L.cl)b+=`<path d="M36 73L45 86L50 76Z M64 73L55 86L50 76Z" fill="${L.t}" stroke="rgba(0,0,0,.25)" stroke-width="1.2" stroke-linejoin="round"/>`;
