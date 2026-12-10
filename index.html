@@ -169,7 +169,7 @@ function human(L,mood,mgr){
   if(L.bag)b+=`<path d="M24 78L80 100" stroke="#15151a" stroke-width="5"/><rect x="66" y="88" width="20" height="12" rx="4" fill="#15151a"/>`;
   const fw=L.fw||24,fh=L.fh||27;
   b+=`<rect x="44" y="60" width="12" height="13" rx="4" fill="${sk}"/><circle cx="${48-fw}" cy="48" r="5" fill="${k}"/><circle cx="${52+fw}" cy="48" r="5" fill="${k}"/><ellipse cx="50" cy="${73-fh}" rx="${fw}" ry="${fh}" fill="${k}"/>`;
-  if(L.b)b+=`<path d="M27 48Q28 75 50 77Q72 75 73 48Q70 62 63 63Q56 58 50 59Q44 58 37 63Q30 62 27 48Z" fill="${hc}" opacity="${L.bt?.6:.9}"/>`;
+  if(L.b)b+=`<path d="${L.bs?'M31 54Q33 70 50 72Q67 70 69 54Q65 63 59 64Q55 61 50 61Q45 61 41 64Q35 63 31 54Z':'M27 48Q28 75 50 77Q72 75 73 48Q70 62 63 63Q56 58 50 59Q44 58 37 63Q30 62 27 48Z'}" fill="${hc}" opacity="${L.bt?.6:.9}"/>`;
   if(L.ms)b+=`<path d="M37 56Q43 50 50 53Q57 50 63 56Q57 59 50 56.5Q43 59 37 56Z" fill="${hc}"/>`;
   if(L.h===1)b+=`<path d="M26 44Q24 17 50 16Q76 17 74 44Q72 30 62 28Q50 31 38 28Q28 30 26 44Z" fill="${hc}"/>`;
   if(L.h===2)b+=`<path d="M25 46Q20 13 52 12Q82 13 76 42Q74 28 64 24Q60 32 48 28Q40 34 30 32Q27 38 25 46Z" fill="${hc}"/><path d="M48 13Q60 6 68 14" stroke="${hc}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
@@ -304,7 +304,7 @@ $('form').addEventListener('submit',async ev=>{ev.preventDefault();
 });
 $('fDate').value=todayStr;
 
-const SUPABASE_URL='https://bgdeujsuasstwrjalkoy.supabase.co',SUPABASE_KEY='sb_publishable_BSkQ4idTEL3KQ2uVIQYlUw_Y5vkJHyl',SEED={"price":21.24,"start":"2026-08","members":[{"id":"m1","name":"Nadhem","manager":true,"look":{"k":"#c8946c","hc":"#1f1612","h":7,"b":true,"t":"#e4ddd0","cl":true}},{"id":"m2","name":"Daly","manager":false,"look":{"k":"#efc6a6","hc":"#2e1f17","h":6,"b":true,"bt":true,"t":"#fbfbf9","j":"#1f2a44","sm":true,"sp":true,"fw":22,"fh":28}},{"id":"m3","name":"Amal","manager":false,"look":{"k":"#e6bb98","hc":"#2a1a14","h":3,"g":true,"t":"#1f1f24"}},{"id":"m4","name":"Sofia","manager":false,"look":{"k":"#f0caac","hc":"#3a2a22","h":4,"t":"#d61f1f","hd":true,"lp":"#9e2f4a","er":"#c9a24a"}},{"id":"m5","name":"Ahmed","manager":false,"look":{"k":"#b97a52","hc":"#1c120d","h":1,"b":true,"ms":true,"t":"#fbfbf9","cl":true,"fw":27,"fh":25}}]};
+const SUPABASE_URL='https://bgdeujsuasstwrjalkoy.supabase.co',SUPABASE_KEY='sb_publishable_BSkQ4idTEL3KQ2uVIQYlUw_Y5vkJHyl',SEED={"price":21.24,"start":"2026-08","members":[{"id":"m1","name":"Nadhem","manager":true,"look":{"k":"#c8946c","hc":"#1f1612","h":7,"b":true,"t":"#e4ddd0","cl":true}},{"id":"m2","name":"Daly","manager":false,"look":{"k":"#efc6a6","hc":"#2e1f17","h":6,"b":true,"bt":true,"t":"#fbfbf9","j":"#1f2a44","sm":true,"sp":true,"fw":22,"fh":28}},{"id":"m3","name":"Amal","manager":false,"look":{"k":"#e6bb98","hc":"#2a1a14","h":3,"g":true,"t":"#1f1f24"}},{"id":"m4","name":"Sofia","manager":false,"look":{"k":"#f0caac","hc":"#3a2a22","h":4,"t":"#d61f1f","hd":true,"lp":"#9e2f4a","er":"#c9a24a"}},{"id":"m5","name":"Ahmed","manager":false,"look":{"k":"#b97a52","hc":"#1c120d","h":1,"b":true,"bs":true,"ms":true,"t":"#fbfbf9","cl":true,"fw":25,"fh":27}}]};
 let store={config:SEED,payments:{}};
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const subs={config:[],payments:[]};
