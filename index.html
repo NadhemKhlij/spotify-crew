@@ -161,12 +161,16 @@ function human(L,mood,mgr){
   let b=`<ellipse cx="50" cy="97" rx="34" ry="3" fill="rgba(0,0,0,.18)"/>`;
   if(L.h===3||L.h===4)b+=`<path d="M22 48Q20 13 50 13Q80 13 78 48L83 92Q66 97 60 80H40Q34 97 17 92Z" fill="${hc}"/>`;
   b+=`<path d="M14 100Q16 74 50 72Q84 74 86 100Z" fill="${L.t||'#333'}"/>`;
+  if(L.rib)b+=[22,28,34,40,46,54,60,66,72,78].map(x=>`<path d="M${x} ${x<50?82-(50-x)/6:82-(x-50)/6}V100" stroke="rgba(0,0,0,.09)" stroke-width="1.6"/>`).join('');
   if(L.j)b+=`<path d="M17 100Q19 80 36 75L44 100Z M83 100Q81 80 64 75L56 100Z" fill="${L.j}"/><path d="M40 74L50 88L60 74" stroke="#fff" stroke-width="3" fill="none"/>`;
   else if(L.cl)b+=`<path d="M36 73L45 86L50 76Z M64 73L55 86L50 76Z" fill="${L.t}" stroke="rgba(0,0,0,.25)" stroke-width="1.2" stroke-linejoin="round"/>`;
   else if(L.hd)b+=`<path d="M28 78Q50 96 72 78Q62 70 50 73Q38 70 28 78Z" style="fill:color-mix(in srgb,${L.t} 75%,black)"/>`;
   else b+=`<path d="M42 73L50 82L58 73" stroke="${sk}" stroke-width="3" fill="none"/>`;
-  b+=`<rect x="44" y="60" width="12" height="13" rx="4" fill="${sk}"/><circle cx="26" cy="48" r="5" fill="${k}"/><circle cx="74" cy="48" r="5" fill="${k}"/><ellipse cx="50" cy="46" rx="24" ry="27" fill="${k}"/>`;
+  if(L.bag)b+=`<path d="M24 78L80 100" stroke="#15151a" stroke-width="5"/><rect x="66" y="88" width="20" height="12" rx="4" fill="#15151a"/>`;
+  const fw=L.fw||24,fh=L.fh||27;
+  b+=`<rect x="44" y="60" width="12" height="13" rx="4" fill="${sk}"/><circle cx="${48-fw}" cy="48" r="5" fill="${k}"/><circle cx="${52+fw}" cy="48" r="5" fill="${k}"/><ellipse cx="50" cy="${73-fh}" rx="${fw}" ry="${fh}" fill="${k}"/>`;
   if(L.b)b+=`<path d="M27 48Q28 75 50 77Q72 75 73 48Q70 62 63 63Q56 58 50 59Q44 58 37 63Q30 62 27 48Z" fill="${hc}" opacity=".9"/>`;
+  if(L.ms)b+=`<path d="M37 56Q43 50 50 53Q57 50 63 56Q57 59 50 56.5Q43 59 37 56Z" fill="${hc}"/>`;
   if(L.h===1)b+=`<path d="M26 44Q24 17 50 16Q76 17 74 44Q72 30 62 28Q50 31 38 28Q28 30 26 44Z" fill="${hc}"/>`;
   if(L.h===2)b+=`<path d="M25 46Q20 13 52 12Q82 13 76 42Q74 28 64 24Q60 32 48 28Q40 34 30 32Q27 38 25 46Z" fill="${hc}"/><path d="M48 13Q60 6 68 14" stroke="${hc}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
   if(L.h===3)b+=`<path d="M26 46Q27 17 50 17Q73 17 74 46Q66 26 50 25Q48 33 38 34Q31 36 26 46Z" fill="${hc}"/>`;
@@ -300,7 +304,7 @@ $('form').addEventListener('submit',async ev=>{ev.preventDefault();
 });
 $('fDate').value=todayStr;
 
-const SUPABASE_URL='https://bgdeujsuasstwrjalkoy.supabase.co',SUPABASE_KEY='sb_publishable_BSkQ4idTEL3KQ2uVIQYlUw_Y5vkJHyl',SEED={"price":21.24,"start":"2026-08","members":[{"id":"m1","name":"Nadhem","manager":true,"look":{"k":"#c8946c","hc":"#1f1612","h":7,"b":true,"t":"#e4ddd0","cl":true}},{"id":"m2","name":"Daly","manager":false,"look":{"k":"#e2b58f","hc":"#2b1d16","h":8,"b":true,"g":true,"t":"#ece6d6","cl":true,"sm":true,"sp":true}},{"id":"m3","name":"Amal","manager":false,"look":{"k":"#e6bb98","hc":"#2a1a14","h":3,"g":true,"t":"#1f1f24"}},{"id":"m4","name":"Sofia","manager":false,"look":{"k":"#f0caac","hc":"#3a2a22","h":4,"t":"#d61f1f","hd":true,"lp":"#9e2f4a","er":"#c9a24a"}},{"id":"m5","name":"Ahmed","manager":false,"look":{"k":"#c08560","hc":"#231812","h":1,"b":true,"t":"#fbfbf9","cl":true}}]};
+const SUPABASE_URL='https://bgdeujsuasstwrjalkoy.supabase.co',SUPABASE_KEY='sb_publishable_BSkQ4idTEL3KQ2uVIQYlUw_Y5vkJHyl',SEED={"price":21.24,"start":"2026-08","members":[{"id":"m1","name":"Nadhem","manager":true,"look":{"k":"#c8946c","hc":"#1f1612","h":7,"b":true,"t":"#e4ddd0","cl":true}},{"id":"m2","name":"Daly","manager":false,"look":{"k":"#e2b58f","hc":"#2b1d16","h":8,"b":true,"g":true,"t":"#ece6d6","cl":true,"sm":true,"sp":true,"fw":22,"fh":28,"rib":true}},{"id":"m3","name":"Amal","manager":false,"look":{"k":"#e6bb98","hc":"#2a1a14","h":3,"g":true,"t":"#1f1f24"}},{"id":"m4","name":"Sofia","manager":false,"look":{"k":"#f0caac","hc":"#3a2a22","h":4,"t":"#d61f1f","hd":true,"lp":"#9e2f4a","er":"#c9a24a"}},{"id":"m5","name":"Ahmed","manager":false,"look":{"k":"#b97a52","hc":"#1c120d","h":1,"b":true,"ms":true,"t":"#fbfbf9","cl":true,"fw":27,"fh":25,"bag":true}}]};
 let store={config:SEED,payments:{}};
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const subs={config:[],payments:[]};
