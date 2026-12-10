@@ -16,5 +16,5 @@ Each member is a cartoon character who smiles when they're paid up and looks wor
 It's a single `index.html` file with no build step and no server.
 Open it in a browser, or publish it with GitHub Pages: go to Settings → Pages, deploy from the `main` branch, root folder.
 
-Payments are saved in the browser's local storage, so each device keeps its own copy.
-To move your data to another device, use **Export backup** on the first device, then **Import backup** on the other.
+Everything is stored in a shared Supabase database (see `supabase/schema.sql`), so every member sees the same balances, and pages update live when someone logs a payment.
+There is no login: anyone with the link can view and edit the data, so share the link only with the crew.
