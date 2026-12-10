@@ -6,6 +6,7 @@
 <title>Family Plan Crew</title>
 <meta name="claude:search" content="A shared tracker for splitting a music family subscription between housemates. Each member appears as a cartoon character whose face smiles when they are paid up and frowns when they are behind, with their balance and the month they have paid through. People log payments in a form and see a running history. Similar to a group kitty, a bill-splitting app or a shared expense tracker.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -139,7 +140,7 @@ summary{cursor:pointer;font-family:"Baloo 2",sans-serif;font-weight:800;font-siz
     </details>
   </div>
 </section>
-<section class="band" style="padding-top:0"><div class="wrap"><div class="chips"><button type="button" class="ghost" id="exportB">Export backup</button><label class="ghost chip" style="margin:0;display:inline-flex;align-items:center">Import backup<input id="importF" type="file" accept="application/json" hidden></label></div><p class="note">Payments are saved in this browser only. Use Export backup to move them to another device.</p></div></section>
+
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -299,25 +300,30 @@ $('form').addEventListener('submit',async ev=>{ev.preventDefault();
 });
 $('fDate').value=todayStr;
 
-const KEY='familyCrew.v1',SEED={"price":21.24,"start":"2026-08","members":[{"id":"m1","name":"Nadhem","manager":true,"look":{"k":"#c8946c","hc":"#1f1612","h":7,"b":true,"t":"#e4ddd0","cl":true}},{"id":"m2","name":"Daly","manager":false,"look":{"k":"#e2b58f","hc":"#2b1d16","h":8,"b":true,"g":true,"t":"#ece6d6","cl":true,"sm":true,"sp":true}},{"id":"m3","name":"Amal","manager":false,"look":{"k":"#e6bb98","hc":"#2a1a14","h":3,"g":true,"t":"#1f1f24"}},{"id":"m4","name":"Sofia","manager":false,"look":{"k":"#f0caac","hc":"#3a2a22","h":4,"t":"#d61f1f","hd":true,"lp":"#9e2f4a","er":"#c9a24a"}},{"id":"m5","name":"Ahmed","manager":false,"look":{"k":"#c08560","hc":"#231812","h":1,"b":true,"t":"#fbfbf9","cl":true}}]};
-let store;try{store=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!store||!store.config)store={config:SEED,payments:{}};
+const SUPABASE_URL='__SUPABASE_URL__',SUPABASE_KEY='__SUPABASE_KEY__',SEED={"price":21.24,"start":"2026-08","members":[{"id":"m1","name":"Nadhem","manager":true,"look":{"k":"#c8946c","hc":"#1f1612","h":7,"b":true,"t":"#e4ddd0","cl":true}},{"id":"m2","name":"Daly","manager":false,"look":{"k":"#e2b58f","hc":"#2b1d16","h":8,"b":true,"g":true,"t":"#ece6d6","cl":true,"sm":true,"sp":true}},{"id":"m3","name":"Amal","manager":false,"look":{"k":"#e6bb98","hc":"#2a1a14","h":3,"g":true,"t":"#1f1f24"}},{"id":"m4","name":"Sofia","manager":false,"look":{"k":"#f0caac","hc":"#3a2a22","h":4,"t":"#d61f1f","hd":true,"lp":"#9e2f4a","er":"#c9a24a"}},{"id":"m5","name":"Ahmed","manager":false,"look":{"k":"#c08560","hc":"#231812","h":1,"b":true,"t":"#fbfbf9","cl":true}}]};
+let store={config:SEED,payments:{}};
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const subs={config:[],payments:[]};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){toast('Could not save in this browser')}};
 const emit=()=>{subs.config.forEach(f=>f({exists:true,data:()=>store.config}));subs.payments.forEach(f=>f({docs:Object.entries(store.payments).map(([id,d])=>({id,data:()=>d}))}))};
+async function loadConfig(){const{data,error}=await sb.from('crew_config').select('data').eq('id',1).maybeSingle();if(error)throw error;if(data)store.config=data.data;else await sb.from('crew_config').insert({id:1,data:SEED});emit()}
+async function loadPays(){const{data,error}=await sb.from('crew_payments').select('*');if(error)throw error;store.payments=Object.fromEntries(data.map(r=>[r.id,{member:r.member,amount:+r.amount,date:r.date,method:r.method||'',note:r.note||'',at:Date.parse(r.created_at)}]));emit()}
+const chk=({error})=>{if(error)throw error};
 db={
   doc(path){const[c,id]=path.split('/');return{
-    onSnapshot(f){subs.config.push(f);f({exists:true,data:()=>store.config})},
-    async set(d){store.config=JSON.parse(JSON.stringify(d));save();emit()},
-    async delete(){if(c==='payments'){delete store.payments[id];save();emit()}}}},
+    onSnapshot(f){subs.config.push(f)},
+    async set(d){chk(await sb.from('crew_config').upsert({id:1,data:d}));store.config=JSON.parse(JSON.stringify(d));emit()},
+    async delete(){if(c==='payments'){chk(await sb.from('crew_payments').delete().eq('id',id));delete store.payments[id];emit()}}}},
   collection(){return{
-    async add(d){store.payments['p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)]=d;save();emit()},
-    onSnapshot(f){subs.payments.push(f);emit()}}}
+    async add(d){chk(await sb.from('crew_payments').insert({member:d.member,amount:d.amount,date:d.date,method:d.method,note:d.note}));await loadPays()},
+    onSnapshot(f){subs.payments.push(f)}}}
 };
 db.doc('plan/config').onSnapshot(s=>{cfg=s.data();render()});
 db.collection('payments').onSnapshot(s=>{pays=s.docs.map(d=>({...d.data(),_id:d.id}));render()});
-$('exportB').addEventListener('click',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(store,null,2)],{type:'application/json'}));a.download='family-crew-backup.json';a.click()});
-$('importF').addEventListener('change',async ev=>{const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.config||!d.config.members)throw 0;store={config:d.config,payments:d.payments||{}};save();emit();toast('Backup restored')}catch(e){toast('That file is not a crew backup')}ev.target.value=''});
+const refresh=()=>Promise.all([loadConfig(),loadPays()]).catch(()=>{$('sub').textContent='Could not reach the crew database. Check your connection.'});
+refresh();
+sb.channel('crew').on('postgres_changes',{event:'*',schema:'public',table:'crew_payments'},()=>loadPays().catch(()=>{})).on('postgres_changes',{event:'*',schema:'public',table:'crew_config'},()=>loadConfig().catch(()=>{})).subscribe();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+
 }
 </script>
 
